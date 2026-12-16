@@ -68,7 +68,7 @@ The default page_size is 500 (same as client-go).
 | Cluster Scale | Recommendation | Reason |
 |---------------|----------------|--------|
 | Small (hundreds) | Larger (1000+) | Fewer API calls |
-| Large (tens of thousands) | Smaller (100~300) | Reduced memory peak |
+| Large (tens of thousands) | Smaller (100\~300) | Reduced memory peak |
 
 ```rust
 let wc = watcher::Config::default().page_size(100);
@@ -206,9 +206,9 @@ If you need to handle multiple namespaces, you can run separate Controller insta
 
 | Object Count | Average Size | Base Memory | re-list Peak |
 |-------------|-------------|-------------|--------------|
-| 1,000 | 10KB | 10MB | ~30MB |
-| 10,000 | 10KB | 100MB | ~300MB |
-| 100,000 | 10KB | 1GB | ~3GB |
+| 1,000 | 10KB | 10MB | \~30MB |
+| 10,000 | 10KB | 100MB | \~300MB |
+| 100,000 | 10KB | 1GB | \~3GB |
 
 Mitigation strategies:
 - Reduce peak with StreamingList

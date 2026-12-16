@@ -159,7 +159,7 @@ flowchart LR
 | v1.17 | Bookmark 이벤트 ([KEP-956](https://github.com/kubernetes/enhancements/blob/master/keps/sig-api-machinery/956-watch-bookmark/README.md)) | 410 Gone 감소 |
 | v1.24 | Progress Notification ([KEP-1904](https://github.com/kubernetes/enhancements/issues/1904)) | 조용한 리소스 RV 갱신 |
 | v1.31 | Consistent Reads from Cache ([KEP-2340](https://github.com/kubernetes/enhancements/issues/2340)) | API Server CPU 30%↓ |
-| v1.33 | [StreamingCollectionEncoding](https://kubernetes.io/blog/2024/12/17/kube-apiserver-api-streaming/) | LIST 메모리 ~20배↓ |
+| v1.33 | [StreamingCollectionEncoding](https://kubernetes.io/blog/2024/12/17/kube-apiserver-api-streaming/) | LIST 메모리 \~20배↓ |
 | v1.34 | Snapshottable Cache ([KEP-4988](https://github.com/kubernetes/enhancements/issues/4988)) | 거의 모든 읽기를 cache에서 |
 
 ## 주요 장애 시나리오
@@ -179,13 +179,13 @@ Watch 파이프라인의 각 지점에서 문제가 생길 때 발생하는 대�
 
 트리거는 API Server 롤링 업그레이드 또는 재시작입니다.
 
-**1단계** — API Server가 재시작되면 해당 서버에 연결된 수백~수천 개의 Watch가 동시에 끊깁니다.
+**1단계** — API Server가 재시작되면 해당 서버에 연결된 수백\~수천 개의 Watch가 동시에 끊깁니다.
 
 **2단계** — 끊긴 클라이언트들은 마지막으로 알고 있는 resourceVersion으로 Watch 재개를 시도합니다. 하지만 새 서버의 Ring Buffer에는 해당 RV가 없습니다. 결과는 `410 Gone`.
 
 **3단계** — 410을 받은 모든 클라이언트가 동시에 Full Relist를 시작합니다. `resourceVersion=""`으로 보내는 이 요청은 Watch Cache를 우회하고 etcd에 직접 전달됩니다.
 
-**4단계** — etcd에 100~200+ QPS의 LIST 요청이 집중됩니다. etcd 과부하로 응답이 느려지면 추가 타임아웃이 발생하고, 타임아웃은 재시도를 유발하고, 재시도는 다시 etcd를 압박합니다.
+**4단계** — etcd에 100\~200+ QPS의 LIST 요청이 집중됩니다. etcd 과부하로 응답이 느려지면 추가 타임아웃이 발생하고, 타임아웃은 재시도를 유발하고, 재시도는 다시 etcd를 압박합니다.
 
 리더 락 갱신까지 실패하면 리더십 전환이 일어나고, 새 리더의 Informer가 다시 relist하면서 부하가 더 쌓입니다. 수천 노드 프로덕션 클러스터에서 실제로 수 분간 마비된 사례가 있습니다 ([#86483](https://github.com/kubernetes/kubernetes/issues/86483)).
 
@@ -217,7 +217,7 @@ v1.17의 Bookmark 이벤트([KEP-956](https://github.com/kubernetes/enhancements
 
 클라이언트 쪽에서도 Reflector의 고정 1초 재시도가 지수 백오프 + 랜덤 지연으로 바뀌면서([#87794](https://github.com/kubernetes/kubernetes/issues/87794)) 동시 Relist가 약 98% 감소했습니다. v1.24의 Efficient Watch Resumption([KEP-1904](https://github.com/kubernetes/enhancements/issues/1904))은 API Server 재시작 후에도 Watch Cache를 빠르게 복구해줍니다.
 
-운영 측면에서는 K8s 1.19 이상이어야 합니다. 롤링 업그레이드 간격은 2~3분 확보하고, `--watch-cache-sizes`를 늘리고 `--goaway-chance`로 watch 연결을 분산시킵니다.
+운영 측면에서는 K8s 1.19 이상이어야 합니다. 롤링 업그레이드 간격은 2\~3분 확보하고, `--watch-cache-sizes`를 늘리고 `--goaway-chance`로 watch 연결을 분산시킵니다.
 
 `apiserver_request_total{code="410"}` 급증이나 `etcd_request_duration_seconds` p99 > 500ms가 감지되면 새 배포를 즉시 중단하고 `--default-watch-cache-size`를 늘려 재시작합니다.
 
@@ -259,11 +259,11 @@ sequenceDiagram
     Note over E,C: 전체 컨트롤 플레인 다운
 ```
 
-Pod가 1,000개일 때 LIST 응답은 ~20MB 수준으로 아무 문제가 없습니다. 하지만 50,000개가 되면 ~1GB에 달하고, 여러 Informer가 동시에 시작하면 메모리가 곱절로 늘어납니다.
+Pod가 1,000개일 때 LIST 응답은 \~20MB 수준으로 아무 문제가 없습니다. 하지만 50,000개가 되면 \~1GB에 달하고, 여러 Informer가 동시에 시작하면 메모리가 곱절로 늘어납니다.
 
 APF(API Priority and Fairness)가 CPU는 제어하지만 메모리는 보호하지 못하기 때문에, 규모가 커지면 갑자기 터지는 시한폭탄이 됩니다. 실제로 85,000개 시크릿과 30,000개 동시 watcher 환경에서 메모리가 34GB까지 치솟은 사례가 있습니다 ([#102259](https://github.com/kubernetes/kubernetes/issues/102259)).
 
-원래는 WatchList([KEP-3157](https://github.com/kubernetes/enhancements/blob/master/keps/sig-api-machinery/3157-watch-list/README.md))가 LIST + Watch를 단일 스트림으로 통합하는 접근이었지만, v1.33에서 기본 비활성화로 돌아갔습니다. 대신 Streaming Encoder([StreamingCollectionEncoding](https://kubernetes.io/blog/2024/12/17/kube-apiserver-api-streaming/))가 기존 LIST API를 유지하면서 항목별 스트리밍 인코딩을 도입해 메모리를 ~20배 줄였습니다.
+원래는 WatchList([KEP-3157](https://github.com/kubernetes/enhancements/blob/master/keps/sig-api-machinery/3157-watch-list/README.md))가 LIST + Watch를 단일 스트림으로 통합하는 접근이었지만, v1.33에서 기본 비활성화로 돌아갔습니다. 대신 Streaming Encoder([StreamingCollectionEncoding](https://kubernetes.io/blog/2024/12/17/kube-apiserver-api-streaming/))가 기존 LIST API를 유지하면서 항목별 스트리밍 인코딩을 도입해 메모리를 \~20배 줄였습니다.
 
 v1.34의 Snapshottable Cache([KEP-4988](https://github.com/kubernetes/enhancements/issues/4988))는 rv=0에서도 pagination을 지원해서 `limit=500`이 실제로 500개만 반환됩니다.
 
@@ -293,7 +293,7 @@ HA 클러스터에서 API Server 시작 시점이 다르면 첫 번째 서버의
 문제는 **에러가 안 난다**는 겁니다. `rv=0` 요청이 stale cache에서 오래된 데이터를 반환하고, 같은 명령을 반복하면 성공과 실패가 번갈아 나타납니다.
 
 Webhook이 "service not found"를 반환하거나, Pod 환경변수에서 Service 정보가 빠지는 등 증상이 다양합니다.
-보통 5~10분이면 cache가 따라잡으면서 풀리지만, 그 사이에 같은 Pod가 두 노드에서 동시에 뜨면 StatefulSet 데이터가 손상될 수 있습니다.
+보통 5\~10분이면 cache가 따라잡으면서 풀리지만, 그 사이에 같은 Pod가 두 노드에서 동시에 뜨면 StatefulSet 데이터가 손상될 수 있습니다.
 
 Consistent Read from Cache([KEP-2340](https://github.com/kubernetes/enhancements/issues/2340), v1.31 Beta)가 이 문제를 해결합니다. List 시 etcd에서 현재 RV를 확인한 뒤 cache가 해당 시점까지 동기화될 때까지 대기합니다.
 

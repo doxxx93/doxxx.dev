@@ -103,7 +103,7 @@ I didn't see it coming at all. I think I went around telling everyone. After tha
 <summary><span className="pr-number">#1882</span> <span className="pr-badge">bug fix</span> Distinguish between initial and resumed watch phases</summary>
 
 - **Context**: Only occurs in environments with Kubernetes 1.27's WatchList feature gate enabled. The `sendInitialEvents` parameter should have different semantics for initial connection vs reconnection, but there was no distinction
-- **Problem**: Duplicate events every ~290 seconds in streaming_lists mode. On reconnection, `sendInitialEvents=true` caused full resource retransmission
+- **Problem**: Duplicate events every \~290 seconds in streaming_lists mode. On reconnection, `sendInitialEvents=true` caused full resource retransmission
 - **Fix**: `WatchPhase` enum to distinguish initial watch from reconnection; skip initial events on reconnection
 </details>
 

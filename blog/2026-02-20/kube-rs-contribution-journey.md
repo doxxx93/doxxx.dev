@@ -122,7 +122,7 @@ clux가 느린 클러스터에서 직접 테스트한 결과:
 <summary><span className="pr-number">#1882</span> <span className="pr-badge">bug fix</span> Distinguish between initial and resumed watch phases</summary>
 
 - **배경**: Kubernetes 1.27의 WatchList feature gate가 켜진 환경에서만 발생하는 문제. `sendInitialEvents` 파라미터의 의미가 초기 연결과 재연결에서 달라야 하는데 구분이 없었다
-- **문제**: streaming_lists 모드에서 ~290초마다 중복 이벤트 발생. 재연결 시 `sendInitialEvents=true`로 전체 리소스 재전송
+- **문제**: streaming_lists 모드에서 \~290초마다 중복 이벤트 발생. 재연결 시 `sendInitialEvents=true`로 전체 리소스 재전송
 - **해결**: `WatchPhase` enum으로 초기 watch와 재연결 구분, 재연결 시 initial events 요청 안 함
 </details>
 

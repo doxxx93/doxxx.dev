@@ -68,7 +68,7 @@ Kubernetes 1.27 이상이 필요합니다. LIST 대신 WATCH로 initial list을 
 | 클러스터 규모 | 권장 | 이유 |
 |-------------|------|------|
 | 소규모 (수백 개) | 더 크게 (1000+) | API 호출 수 감소 |
-| 대규모 (수만 개) | 더 작게 (100~300) | 메모리 피크 감소 |
+| 대규모 (수만 개) | 더 작게 (100\~300) | 메모리 피크 감소 |
 
 ```rust
 let wc = watcher::Config::default().page_size(100);
@@ -105,7 +105,7 @@ Store에 캐시된 객체 수와 평균 크기로 메모리를 추정합니다:
 | 항목 | 계산 |
 |------|------|
 | 기본 사용량 | 객체 수 x 평균 크기 |
-| re-list 스파이크 | old store + new buffer + 스트림 버퍼 = 최대 2~3배 |
+| re-list 스파이크 | old store + new buffer + 스트림 버퍼 = 최대 2\~3배 |
 
 jemalloc과 `MALLOC_CONF="prof:true"`로 힙 프로파일링을 하면 실제 메모리 사용 패턴을 확인할 수 있습니다.
 
@@ -206,9 +206,9 @@ let api = Api::<MyResource>::namespaced(client.clone(), "target-ns");
 
 | 객체 수 | 평균 크기 | 기본 메모리 | re-list 피크 |
 |---------|---------|-----------|-------------|
-| 1,000 | 10KB | 10MB | ~30MB |
-| 10,000 | 10KB | 100MB | ~300MB |
-| 100,000 | 10KB | 1GB | ~3GB |
+| 1,000 | 10KB | 10MB | \~30MB |
+| 10,000 | 10KB | 100MB | \~300MB |
+| 100,000 | 10KB | 1GB | \~3GB |
 
 완화 방법:
 - StreamingList로 피크 감소
